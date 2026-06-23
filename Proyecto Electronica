@@ -1,0 +1,51 @@
+#include <LedControl.h>
+
+int din = 11;
+int cs = 10;
+int clk = 9;
+
+int ldr1 = A1; 
+int ldr2 = A0;
+int ldr3 = A3;
+int ldr4 = A2;
+int encendido = 520; 
+
+LedControl lc = LedControl(din, clk, cs, 1);
+
+void setup() {
+  Serial.begin(9600);
+  lc.shutdown(0, false);       
+  lc.setIntensity(0, 2);       
+  lc.clearDisplay(0);          
+}
+
+void loop() {
+
+  int c1 = analogRead(ldr1);
+  int c2 = analogRead(ldr2);
+  int c3 = analogRead(ldr3);
+  int c4 = analogRead(ldr4);
+
+ Serial.print("Izquierda: "); Serial.print(c1); Serial.print(" || "); 
+ Serial.print("Derecha: "); Serial.print(c2); Serial.print(" || ");
+ Serial.print("Abajo: "); Serial.print(c3); Serial.print(" || "); 
+ Serial.print("Arriba: "); Serial.println(c4); Serial.print(" || ");
+
+  int filaInicio = 2;
+  int colInicio = 2;
+
+  if (c1 <= encendido) filaInicio = 0;
+  else if (c2 <= encendido) filaInicio = 4;
+
+  if (c3 <= encendido) colInicio = 0;
+  else if (c4 <= encendido) colInicio = 4;
+
+  byte filaActiva = B11110000 >> colInicio;
+
+  lc.clearDisplay(0);
+  for (int f = 0; f < 4; f++) {
+    lc.setRow(0, filaInicio + f, filaActiva);
+  }
+
+  delay(50); 
+}
